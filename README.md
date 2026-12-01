@@ -47,7 +47,7 @@ window.CAMILA_CONFIG = {
 
 ## 3. Publicar (GitHub Pages)
 
-O site está em **https://otremba.github.io/camilalash/** e é republicado automaticamente
+O site está em **https://camilalash.github.io** e é republicado automaticamente
 a cada `git push` na branch `main` (veja a aba *Actions* do repositório).
 
 Depois, coloque o link na bio do Instagram e no WhatsApp Business. 💕
