@@ -4,22 +4,21 @@
   const API = ((window.CAMILA_CONFIG || {}).SCRIPT_URL || '').trim();
   const DEMO = !API;
 
-  /* ---------- Fotos ilustrativas (Unsplash) ---------- */
+  /* ---------- Fotos reais da Camila Lash (pasta img/) ---------- */
   const PHOTOS = {
-    hero: 'photo-1589710751893-f9a6770ad71b',
-    'volume brasileiro': 'photo-1639629509821-c54cdd984227',
-    'volume egipcio': 'photo-1683719312734-e31de63957ab',
-    'volume delicado': 'photo-1548902378-2ec44c906391',
-    manutencao: 'photo-1772236617396-2f8460293c07',
-    fallback: 'photo-1770999086860-143f54adf01b',
+    hero: 'camila',
+    'volume brasileiro': 'volume-brasileiro',
+    'volume egipcio': 'volume-egipcio',
+    'volume delicado': 'volume-delicado',
+    manutencao: 'camila',
+    fallback: 'volume-brasileiro',
   };
-  const unsplash = (id, w, h) =>
-    `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}${h ? `&h=${h}` : ''}&q=70`;
+  const photo = (name, thumb) => `img/${name}${thumb ? '-thumb' : ''}.webp`;
   const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  function serviceImage(s, w, h) {
-    if (s.image) return s.image;
+  function serviceImage(s, thumb) {
+    if (s.image) return s.image; // foto definida na planilha tem prioridade
     const key = Object.keys(PHOTOS).find((k) => norm(s.name).includes(k));
-    return unsplash(PHOTOS[key] || PHOTOS.fallback, w, h);
+    return photo(PHOTOS[key] || PHOTOS.fallback, thumb);
   }
 
   /* ---------- Utils ---------- */
@@ -142,7 +141,7 @@
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(state.service === s));
       b.innerHTML = `
-        <img src="${esc(serviceImage(s, 200, 200))}" alt="" loading="lazy">
+        <img src="${esc(serviceImage(s, true))}" alt="" loading="lazy">
         <span>
           <span class="s-name">${esc(s.name)}</span>
           ${s.description ? `<span class="s-desc">${esc(s.description)}</span>` : ''}
@@ -282,7 +281,7 @@
   /* ---------- 5. Revisão ---------- */
   function renderReview() {
     const s = state.service;
-    $('#review-img').src = serviceImage(s, 900, 400);
+    $('#review-img').src = serviceImage(s, false);
     $('#review-body').innerHTML = `
       <h3>${esc(s.name)}</h3>
       <div class="review-row">${ICON.cal}<span><b>${esc(longDate(state.date))}</b><small>${esc(state.time)} às ${esc(endTime(state.time, s.duration))} · ${esc(duration(s.duration))}</small></span></div>
@@ -360,8 +359,8 @@
 
   async function init() {
     if (DEMO) $('#demo-banner').hidden = false;
-    $('#hero-img').src = unsplash(PHOTOS.hero, 900, 900);
-    $('#side-img').src = unsplash(PHOTOS.hero, 1400);
+    $('#hero-img').src = photo(PHOTOS.hero);
+    $('#side-img').src = photo(PHOTOS.hero);
 
     try {
       const saved = JSON.parse(localStorage.getItem('camila_cliente') || 'null');
