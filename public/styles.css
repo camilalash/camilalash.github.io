@@ -140,6 +140,9 @@ button { font: inherit; color: inherit; }
   color: var(--rose-deep); background: var(--rose-soft); padding: 3px 9px; border-radius: 99px;
 }
 .service[aria-checked="true"] .s-dur { background: #fff; }
+.s-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.s-price { font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.review-price { margin: -4px 0 12px; font-size: 18px; font-weight: 600; color: var(--rose-deep); font-variant-numeric: tabular-nums; }
 
 /* ---------- Calendar ---------- */
 .calendar { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 10px 10px 14px; background: #fff; }

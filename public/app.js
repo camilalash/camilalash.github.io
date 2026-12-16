@@ -38,6 +38,8 @@
   const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const longDate = (s) => { const d = parseDate(s); return `${WEEK_LONG[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`; };
   const shortDate = (s) => { const d = parseDate(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; };
+  const hasPrice = (v) => v !== null && v !== undefined && v !== '' && !isNaN(v);
+  const money = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
   const duration = (min) => {
     const h = Math.floor(min / 60), m = min % 60;
     return h ? `${h}h${m ? pad(m) : ''}` : `${m} min`;
@@ -145,7 +147,10 @@
         <span>
           <span class="s-name">${esc(s.name)}</span>
           ${s.description ? `<span class="s-desc">${esc(s.description)}</span>` : ''}
-          <span class="s-dur">${ICON.clock.replace(/20/g, '14')} ${esc(duration(s.duration))}</span>
+          <span class="s-meta">
+            <span class="s-dur">${ICON.clock.replace(/20/g, '14')} ${esc(duration(s.duration))}</span>
+            ${hasPrice(s.price) ? `<span class="s-price">${esc(money(s.price))}</span>` : ''}
+          </span>
         </span>`;
       b.addEventListener('click', () => {
         box.querySelectorAll('.service').forEach((x) => x.setAttribute('aria-checked', 'false'));
@@ -284,6 +289,7 @@
     $('#review-img').src = serviceImage(s, false);
     $('#review-body').innerHTML = `
       <h3>${esc(s.name)}</h3>
+      ${hasPrice(s.price) ? `<p class="review-price">${esc(money(s.price))}</p>` : ''}
       <div class="review-row">${ICON.cal}<span><b>${esc(longDate(state.date))}</b><small>${esc(state.time)} às ${esc(endTime(state.time, s.duration))} · ${esc(duration(s.duration))}</small></span></div>
       <div class="review-row">${ICON.user}<span><b>${esc(state.name)}</b><small>${esc(maskPhone(state.phone))}</small></span></div>
       ${state.notes ? `<div class="review-row">${ICON.note}<span><small>${esc(state.notes)}</small></span></div>` : ''}`;
@@ -397,9 +403,9 @@
   /* ---------- Modo demonstração (sem planilha) ---------- */
   const mock = (() => {
     const services = [
-      { name: 'Volume Brasileiro', duration: 180, description: 'Fios em formato de Y: olhar marcado com volume leve e natural.' },
-      { name: 'Volume Egípcio', duration: 180, description: 'Fios em formato de W: volume mais cheio e olhar marcante.' },
-      { name: 'Volume Delicado', duration: 180, description: 'Efeito suave e natural, perfeito para o dia a dia.' },
+      { name: 'Volume Brasileiro', duration: 180, price: 120, description: 'Fios em formato de Y: olhar marcado com volume leve e natural.' },
+      { name: 'Volume Egípcio', duration: 180, price: 130, description: 'Fios em formato de W: volume mais cheio e olhar marcante.' },
+      { name: 'Volume Delicado', duration: 180, price: 100, description: 'Efeito suave e natural, perfeito para o dia a dia.' },
       { name: 'Manutenção', duration: 90, description: 'Reposição dos fios para manter o volume (até 21 dias).' },
     ];
     // Mesmo horário padrão da planilha (aba Horários / Datas especiais)

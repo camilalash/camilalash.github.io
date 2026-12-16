@@ -35,12 +35,12 @@ function setup() {
   createSheet_(ss, SHEET.BOOKINGS, BOOKING_HEADERS, [], ['C:D', 'H:H']);
 
   createSheet_(ss, SHEET.SERVICES,
-    ['Serviço', 'Duração (min)', 'Descrição', 'Foto (URL, opcional)', 'Ativo'],
+    ['Serviço', 'Duração (min)', 'Descrição', 'Foto (URL, opcional)', 'Ativo', 'Preço (R$)'],
     [
-      ['Volume Brasileiro', 180, 'Fios em formato de Y: olhar marcado com volume leve e natural.', '', 'Sim'],
-      ['Volume Egípcio', 180, 'Fios em formato de W: volume mais cheio e olhar marcante.', '', 'Sim'],
-      ['Volume Delicado', 180, 'Efeito suave e natural, perfeito para o dia a dia.', '', 'Sim'],
-      ['Manutenção', 90, 'Reposição dos fios para manter o volume (até 21 dias).', '', 'Sim'],
+      ['Volume Brasileiro', 180, 'Fios em formato de Y: olhar marcado com volume leve e natural.', '', 'Sim', 120],
+      ['Volume Egípcio', 180, 'Fios em formato de W: volume mais cheio e olhar marcante.', '', 'Sim', 130],
+      ['Volume Delicado', 180, 'Efeito suave e natural, perfeito para o dia a dia.', '', 'Sim', 100],
+      ['Manutenção', 90, 'Reposição dos fios para manter o volume (até 21 dias).', '', 'Sim', ''],
     ]);
 
   createSheet_(ss, SHEET.HOURS,
@@ -175,7 +175,17 @@ function getServices_() {
       duration: Number(r[1]) || 60,
       description: String(r[2] || ''),
       image: String(r[3] || '').trim(),
+      price: parsePrice_(r[5]), // vazio = não mostra preço
     }));
+}
+
+/** Aceita 120, "120,00", "R$ 120" etc. Retorna número ou null. */
+function parsePrice_(v) {
+  if (v === '' || v === null || v === undefined) return null;
+  if (typeof v === 'number') return v;
+  const s = String(v).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+  const n = Number(s);
+  return s && isFinite(n) ? n : null;
 }
 
 /** Converte célula (texto "09:00", número ou Date) para minutos desde 00:00. */
