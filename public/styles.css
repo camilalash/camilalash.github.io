@@ -254,3 +254,6 @@ button { font: inherit; color: inherit; }
 /* Enquadramento das fotos reais */
 .welcome-photo img, .side-photo img { object-position: 55% 28%; }
 .review-card img { object-position: 50% 45%; }
+
+/* Lista de serviços com subgrupo (ex.: Manutenção) */
+.screen > .sub[hidden] + .services { margin-top: 18px; }

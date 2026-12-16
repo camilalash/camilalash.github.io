@@ -80,7 +80,7 @@
   const state = {
     config: null, service: null, date: null, time: null,
     name: '', phone: '', notes: '',
-    step: 'welcome', calMonth: null, slotsReq: 0, booked: null,
+    step: 'welcome', group: null, calMonth: null, slotsReq: 0, booked: null,
   };
 
   function canEnter(step) {
@@ -114,11 +114,12 @@
       $('#progress-bar').style.width = `${(idx / 5) * 100}%`;
     }
 
+    if (step === 'service') renderServices();
     if (step === 'date') renderCalendar();
     if (step === 'time') loadSlots();
     if (step === 'review') renderReview();
 
-    if (push) history.pushState({ step }, '', '#' + step);
+    if (push) history.pushState({ step, group: step === 'service' ? state.group : null }, '', '#' + step);
     document.querySelector('.screens').scrollTop = 0;
     window.scrollTo(0, 0);
   }
@@ -127,39 +128,109 @@
 
   window.addEventListener('popstate', (e) => {
     const target = (e.state && e.state.step) || 'welcome';
+    if (target === 'service') state.group = (e.state && e.state.group) || null;
     if (state.step === 'done' && target !== 'done') { resetBooking(); show('welcome', { push: false, back: true }); return; }
     show(target, { push: false, back: STEPS.indexOf(target) < STEPS.indexOf(state.step) });
   });
   $('#back').addEventListener('click', () => history.back());
 
   /* ---------- 1. Serviços ---------- */
+  // Serviços com nome "Grupo — Opção" (ex.: "Manutenção — Volume Brasileiro") viram um
+  // único card "Grupo"; ao tocar nele, a cliente escolhe a opção numa segunda lista.
+  const SEP = /\s+[—–-]\s+/;
+  const groupOf = (s) => (SEP.test(s.name) ? s.name.split(SEP)[0].trim() : null);
+  const optionOf = (s) => s.name.split(SEP).slice(1).join(' — ').trim();
+
+  function serviceCard({ img, name, desc, dur, price, checked, onClick }) {
+    const b = el('button', 'service');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(!!checked));
+    b.innerHTML = `
+      <img src="${esc(img)}" alt="" loading="lazy">
+      <span>
+        <span class="s-name">${esc(name)}</span>
+        ${desc ? `<span class="s-desc">${esc(desc)}</span>` : ''}
+        <span class="s-meta">
+          ${dur ? `<span class="s-dur">${ICON.clock.replace(/20/g, '14')} ${esc(dur)}</span>` : ''}
+          ${price ? `<span class="s-price">${esc(price)}</span>` : ''}
+        </span>
+      </span>`;
+    b.addEventListener('click', () => {
+      b.parentNode.querySelectorAll('.service').forEach((x) => x.setAttribute('aria-checked', 'false'));
+      b.setAttribute('aria-checked', 'true');
+      onClick();
+    });
+    return b;
+  }
+
+  function pickService(s) {
+    if (state.service !== s) state.time = null;
+    state.service = s;
+    next('date');
+  }
+
   function renderServices() {
     const box = $('#services');
+    const services = state.config.services;
     box.innerHTML = '';
-    if (!state.config.services.length) { box.append(el('p', 'empty', 'Nenhum serviço disponível no momento.')); return; }
-    state.config.services.forEach((s) => {
-      const b = el('button', 'service');
-      b.type = 'button';
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', String(state.service === s));
-      b.innerHTML = `
-        <img src="${esc(serviceImage(s, true))}" alt="" loading="lazy">
-        <span>
-          <span class="s-name">${esc(s.name)}</span>
-          ${s.description ? `<span class="s-desc">${esc(s.description)}</span>` : ''}
-          <span class="s-meta">
-            <span class="s-dur">${ICON.clock.replace(/20/g, '14')} ${esc(duration(s.duration))}</span>
-            ${hasPrice(s.price) ? `<span class="s-price">${esc(money(s.price))}</span>` : ''}
-          </span>
-        </span>`;
-      b.addEventListener('click', () => {
-        box.querySelectorAll('.service').forEach((x) => x.setAttribute('aria-checked', 'false'));
-        b.setAttribute('aria-checked', 'true');
-        if (state.service !== s) state.time = null;
-        state.service = s;
-        next('date');
-      });
-      box.append(b);
+    const options = state.group ? services.filter((s) => groupOf(s) === state.group) : [];
+    if (state.group && !options.length) state.group = null;
+
+    $('#service-title').textContent = state.group ? 'Qual é o seu volume?' : 'Qual serviço você deseja?';
+    $('#service-sub').textContent = state.group ? `${state.group} · escolha o tipo de volume que você usa` : '';
+    $('#service-sub').hidden = !state.group;
+
+    if (!services.length) { box.append(el('p', 'empty', 'Nenhum serviço disponível no momento.')); return; }
+
+    if (state.group) {
+      options.forEach((s) => box.append(serviceCard({
+        img: serviceImage({ name: optionOf(s), image: s.image }, true),
+        name: optionOf(s),
+        dur: duration(s.duration),
+        price: hasPrice(s.price) ? money(s.price) : '',
+        checked: state.service === s,
+        onClick: () => pickService(s),
+      })));
+      return;
+    }
+
+    const seen = new Set();
+    services.forEach((s) => {
+      const g = groupOf(s);
+      if (!g) {
+        box.append(serviceCard({
+          img: serviceImage(s, true), name: s.name, desc: s.description,
+          dur: duration(s.duration), price: hasPrice(s.price) ? money(s.price) : '',
+          checked: state.service === s, onClick: () => pickService(s),
+        }));
+        return;
+      }
+      if (seen.has(g)) return;
+      seen.add(g);
+      const list = services.filter((x) => groupOf(x) === g);
+      const durs = [...new Set(list.map((x) => x.duration))];
+      const prices = list.map((x) => x.price).filter(hasPrice);
+      const minPrice = prices.length ? Math.min(...prices) : null;
+      box.append(serviceCard({
+        img: serviceImage({ name: g }, true),
+        name: g,
+        desc: g === 'Manutenção' ? 'Reposição dos fios (até 21 dias).' : `${list.length} opções`,
+        dur: durs.length === 1 ? duration(durs[0]) : '',
+        price: minPrice === null ? '' : (prices.length > 1 && new Set(prices).size > 1 ? `a partir de ${money(minPrice)}` : money(minPrice)),
+        checked: !!state.service && groupOf(state.service) === g,
+        onClick: () => {
+          state.group = g;
+          setTimeout(() => {
+            history.pushState({ step: 'service', group: g }, '', '#service');
+            renderServices();
+            const scr = document.querySelector('[data-step="service"]');
+            scr.classList.remove('from-back'); void scr.offsetWidth; // reinicia a animação
+            scr.classList.remove('active'); void scr.offsetWidth; scr.classList.add('active');
+            window.scrollTo(0, 0);
+          }, 180);
+        },
+      }));
     });
   }
 
@@ -346,7 +417,7 @@
   }
 
   function resetBooking() {
-    Object.assign(state, { service: null, date: null, time: null, notes: '', booked: null, calMonth: null });
+    Object.assign(state, { service: null, date: null, time: null, notes: '', booked: null, calMonth: null, group: null });
     $('#notes').value = '';
   }
   $('#again').addEventListener('click', async () => {
