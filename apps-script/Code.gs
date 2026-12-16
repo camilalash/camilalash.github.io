@@ -40,7 +40,9 @@ function setup() {
       ['Volume Brasileiro', 180, 'Fios em formato de Y: olhar marcado com volume leve e natural.', '', 'Sim', 120],
       ['Volume Egípcio', 180, 'Fios em formato de W: volume mais cheio e olhar marcante.', '', 'Sim', 130],
       ['Volume Delicado', 180, 'Efeito suave e natural, perfeito para o dia a dia.', '', 'Sim', 100],
-      ['Manutenção', 90, 'Reposição dos fios para manter o volume (até 21 dias).', '', 'Sim', ''],
+      ['Manutenção — Volume Brasileiro', 90, 'Reposição dos fios do Volume Brasileiro (até 21 dias).', '', 'Sim', 100],
+      ['Manutenção — Volume Egípcio', 90, 'Reposição dos fios do Volume Egípcio (até 21 dias).', '', 'Sim', 110],
+      ['Manutenção — Volume Delicado', 90, 'Reposição dos fios do Volume Delicado (até 21 dias).', '', 'Sim', 90],
     ]);
 
   createSheet_(ss, SHEET.HOURS,

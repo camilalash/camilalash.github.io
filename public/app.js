@@ -406,7 +406,9 @@
       { name: 'Volume Brasileiro', duration: 180, price: 120, description: 'Fios em formato de Y: olhar marcado com volume leve e natural.' },
       { name: 'Volume Egípcio', duration: 180, price: 130, description: 'Fios em formato de W: volume mais cheio e olhar marcante.' },
       { name: 'Volume Delicado', duration: 180, price: 100, description: 'Efeito suave e natural, perfeito para o dia a dia.' },
-      { name: 'Manutenção', duration: 90, description: 'Reposição dos fios para manter o volume (até 21 dias).' },
+      { name: 'Manutenção — Volume Brasileiro', duration: 90, price: 100, description: 'Reposição dos fios do Volume Brasileiro (até 21 dias).' },
+      { name: 'Manutenção — Volume Egípcio', duration: 90, price: 110, description: 'Reposição dos fios do Volume Egípcio (até 21 dias).' },
+      { name: 'Manutenção — Volume Delicado', duration: 90, price: 90, description: 'Reposição dos fios do Volume Delicado (até 21 dias).' },
     ];
     // Mesmo horário padrão da planilha (aba Horários / Datas especiais)
     const HOURS = { 2: [1050, 1230, 1], 3: [600, 780, 1], 5: [540, 1140, 2], 6: [480, 840, 2] }; // [abre, fecha, vagas]
